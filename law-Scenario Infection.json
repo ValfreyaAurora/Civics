@@ -1,0 +1,1481 @@
+{
+  "version": [
+    1,
+    0
+  ],
+  "type": "Eco.Gameplay.Civics.Laws.Law",
+  "name": "Scenario: Infection",
+  "reference": false,
+  "description": "An infection scenario that spreads infection.\nGoal: Find Patient Zero, research a vaccine, research a cure, and cure the population before the whole world is infected!\n\nTo research a vaccine:\n(1) Requires research papers\n(2) Requires clinical trials\n\nTo Research a cure:\n(1) Requires the identity of Patient Zero\n(2) Requires research papers\n(3) Researching the vaccine makes the cure cheaper.",
+  "properties": {
+    "Sections": [
+      {
+        "type": "Eco.Gameplay.Civics.Laws.LawSection",
+        "reference": false,
+        "properties": {
+          "Title": "Infection Spread",
+          "UserDescription": "Infection is spread when individuals get too close together and exchange some liquidity. The virus may mutate and spread more easily. While being cured or vaccinated may reduce the spread or prevent it completely.\n\nPlaceholders:\nAdmins = Infected Demographic\nMinister of Education = Normal Vaccine\nMinister of Culture = Cured\nMinister of Infrastructure = Perfect Vaccine",
+          "Triggers": [
+            {
+              "type": "Eco.Gameplay.Civics.Laws.TriggerSettings",
+              "reference": false,
+              "properties": {
+                "Trigger": {
+                  "type": "Type",
+                  "value": "Eco.Gameplay.GameActions.CurrencyTrade"
+                },
+                "Configs": [
+                  {
+                    "type": "Eco.Gameplay.GameActions.SelectTriggerConfig",
+                    "typeToConfig": "Eco.Gameplay.GameActions.CurrencyTrade",
+                    "propNameBacker": "BankAccount",
+                    "propDisplayName": "Bank Account",
+                    "properties": {
+                      "List": {
+                        "type": "GamePickerList",
+                        "mustDeriveType": {
+                          "type": "Type",
+                          "value": "Eco.Gameplay.Economy.BankAccount"
+                        },
+                        "requiredTag": null,
+                        "internalDescription": "Any",
+                        "entries": []
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.GameActions.SelectTriggerConfig",
+                    "typeToConfig": "Eco.Gameplay.GameActions.CurrencyTrade",
+                    "propNameBacker": "Currency",
+                    "propDisplayName": "Currency",
+                    "properties": {
+                      "List": {
+                        "type": "GamePickerList",
+                        "mustDeriveType": {
+                          "type": "Type",
+                          "value": "Eco.Gameplay.Economy.Currency"
+                        },
+                        "requiredTag": null,
+                        "internalDescription": "Any",
+                        "entries": []
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.GameActions.SelectTriggerConfig",
+                    "typeToConfig": "Eco.Gameplay.GameActions.CurrencyTrade",
+                    "propNameBacker": "ItemUsed",
+                    "propDisplayName": "Item Traded",
+                    "properties": {
+                      "List": {
+                        "type": "GamePickerList",
+                        "mustDeriveType": {
+                          "type": "Type",
+                          "value": "Eco.Gameplay.Items.Item"
+                        },
+                        "requiredTag": null,
+                        "internalDescription": "Any",
+                        "entries": []
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "IfThenBlocks": [
+            {
+              "type": "Eco.Gameplay.Civics.IfThenBlock",
+              "reference": false,
+              "properties": {
+                "If": {
+                  "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                  "properties": {
+                    "List": [
+                      {
+                        "type": "GameValueContext",
+                        "_name": "Buying",
+                        "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Buying</icon>",
+                        "contextDescription": "<i>Was the good bought or sold by the initiating player?</i>"
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                        "properties": {
+                          "List": [
+                            {
+                              "type": "Eco.Gameplay.Civics.GameValues.Values.MatchesDemographic",
+                              "properties": {
+                                "Demographics": {
+                                  "type": "GamePickerList",
+                                  "mustDeriveType": {
+                                    "type": "Type",
+                                    "value": "Eco.Gameplay.Civics.Demographics.Demographic"
+                                  },
+                                  "requiredTag": null,
+                                  "internalDescription": "<link=\"view:1023:1751\"><icon name=\"Demographic\" type=\"\"><style=\"Government\">Admins</style></icon></link>",
+                                  "entries": [
+                                    {
+                                      "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                      "name": "Admins",
+                                      "reference": true
+                                    }
+                                  ]
+                                },
+                                "Citizen": {
+                                  "type": "GameValueContext",
+                                  "_name": "Seller",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                  "contextDescription": "<i>The selling player.</i>"
+                                },
+                                "Requirements": "HasAll"
+                              }
+                            },
+                            {
+                              "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                              "properties": {
+                                "Left": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                                  "properties": {
+                                    "CustomStatName": "PatientZero",
+                                    "Settlement": {
+                                      "type": "GameValueWrapper",
+                                      "value": {
+                                        "type": "Eco.Gameplay.Settlements.Settlement",
+                                        "name": "The Federation of White Tiger",
+                                        "reference": true
+                                      }
+                                    },
+                                    "TimeRangeInHours": {
+                                      "type": "GameValueWrapper",
+                                      "value": 0.0
+                                    },
+                                    "TimeRangeType": "CountBackFromPresentTime",
+                                    "RestrictCountToCitizen": {
+                                      "type": "GameValueContext",
+                                      "_name": "Seller",
+                                      "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                      "contextDescription": "<i>The selling player.</i>"
+                                    }
+                                  }
+                                },
+                                "Comparison": "GreaterThan",
+                                "Right": {
+                                  "type": "GameValueWrapper",
+                                  "value": 0.0
+                                }
+                              }
+                            }
+                          ],
+                          "Comparison": "Any"
+                        }
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                            "properties": {
+                              "CustomStatName": "Infected",
+                              "Settlement": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Settlements.Settlement",
+                                  "name": "The Federation of White Tiger",
+                                  "reference": true
+                                }
+                              },
+                              "TimeRangeInHours": {
+                                "type": "GameValueWrapper",
+                                "value": 0.0
+                              },
+                              "TimeRangeType": "CountBackFromPresentTime",
+                              "RestrictCountToCitizen": {
+                                "type": "GameValueContext",
+                                "_name": "Buyer",
+                                "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                "contextDescription": "<i>The buying player.</i>"
+                              }
+                            }
+                          },
+                          "Comparison": "EqualTo",
+                          "Right": {
+                            "type": "GameValueWrapper",
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    ],
+                    "Comparison": "All"
+                  }
+                },
+                "Then": [
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 500.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Not",
+                                  "properties": {
+                                    "NotValue": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                      "properties": {
+                                        "Titles": {
+                                          "type": "GamePickerList",
+                                          "mustDeriveType": {
+                                            "type": "Type",
+                                            "value": "Eco.Gameplay.Civics.Titles.Title"
+                                          },
+                                          "requiredTag": null,
+                                          "internalDescription": "<foldout><linktext><u>3 Titles</u></linktext><title>3 Titles</title><link=\"view:3304:128717\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Culture</style></icon></link>\r\n<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>\r\n<link=\"view:3304:128728\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Infrastructure</style></icon></link></foldout>",
+                                          "entries": [
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Infrastructure",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Education",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Culture",
+                                              "reference": true
+                                            }
+                                          ]
+                                        },
+                                        "Citizen": {
+                                          "type": "GameValueContext",
+                                          "_name": "Citizen",
+                                          "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                          "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                        },
+                                        "Requirements": "HasAny"
+                                      }
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.WorldAgeInDays",
+                                      "properties": {}
+                                    },
+                                    "Comparison": "LessThanOrEqualTo",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 15.0
+                                    }
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Buyer",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                  "contextDescription": "<i>The buying player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 1000.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                  "properties": {
+                                    "Titles": {
+                                      "type": "GamePickerList",
+                                      "mustDeriveType": {
+                                        "type": "Type",
+                                        "value": "Eco.Gameplay.Civics.Titles.Title"
+                                      },
+                                      "requiredTag": null,
+                                      "internalDescription": "<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>",
+                                      "entries": [
+                                        {
+                                          "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                          "name": "Minister of Education",
+                                          "reference": true
+                                        }
+                                      ]
+                                    },
+                                    "Citizen": {
+                                      "type": "GameValueContext",
+                                      "_name": "Citizen",
+                                      "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                      "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                    },
+                                    "Requirements": "HasAll"
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Buyer",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                  "contextDescription": "<i>The buying player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 250.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.WorldAgeInDays",
+                                      "properties": {}
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 15.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Not",
+                                  "properties": {
+                                    "NotValue": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                      "properties": {
+                                        "Titles": {
+                                          "type": "GamePickerList",
+                                          "mustDeriveType": {
+                                            "type": "Type",
+                                            "value": "Eco.Gameplay.Civics.Titles.Title"
+                                          },
+                                          "requiredTag": null,
+                                          "internalDescription": "<foldout><linktext><u>3 Titles</u></linktext><title>3 Titles</title><link=\"view:3304:128717\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Culture</style></icon></link>\r\n<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>\r\n<link=\"view:3304:128728\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Infrastructure</style></icon></link></foldout>",
+                                          "entries": [
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Infrastructure",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Education",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Culture",
+                                              "reference": true
+                                            }
+                                          ]
+                                        },
+                                        "Citizen": {
+                                          "type": "GameValueContext",
+                                          "_name": "Citizen",
+                                          "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                          "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                        },
+                                        "Requirements": "HasAny"
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Buyer",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                  "contextDescription": "<i>The buying player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "Eco.Gameplay.Civics.IfThenBlock",
+              "reference": false,
+              "properties": {
+                "If": {
+                  "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                  "properties": {
+                    "List": [
+                      {
+                        "type": "GameValueContext",
+                        "_name": "Selling",
+                        "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Selling</icon>",
+                        "contextDescription": "<i>Was the good bought or sold by the initiating player?</i>"
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                        "properties": {
+                          "List": [
+                            {
+                              "type": "Eco.Gameplay.Civics.GameValues.Values.MatchesDemographic",
+                              "properties": {
+                                "Demographics": {
+                                  "type": "GamePickerList",
+                                  "mustDeriveType": {
+                                    "type": "Type",
+                                    "value": "Eco.Gameplay.Civics.Demographics.Demographic"
+                                  },
+                                  "requiredTag": null,
+                                  "internalDescription": "<link=\"view:1023:1751\"><icon name=\"Demographic\" type=\"\"><style=\"Government\">Admins</style></icon></link>",
+                                  "entries": [
+                                    {
+                                      "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                      "name": "Admins",
+                                      "reference": true
+                                    }
+                                  ]
+                                },
+                                "Citizen": {
+                                  "type": "GameValueContext",
+                                  "_name": "Buyer",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                  "contextDescription": "<i>The buying player.</i>"
+                                },
+                                "Requirements": "HasAll"
+                              }
+                            },
+                            {
+                              "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                              "properties": {
+                                "Left": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                                  "properties": {
+                                    "CustomStatName": "PatientZero",
+                                    "Settlement": {
+                                      "type": "GameValueWrapper",
+                                      "value": {
+                                        "type": "Eco.Gameplay.Settlements.Settlement",
+                                        "name": "The Federation of White Tiger",
+                                        "reference": true
+                                      }
+                                    },
+                                    "TimeRangeInHours": {
+                                      "type": "GameValueWrapper",
+                                      "value": 0.0
+                                    },
+                                    "TimeRangeType": "CountBackFromPresentTime",
+                                    "RestrictCountToCitizen": {
+                                      "type": "GameValueContext",
+                                      "_name": "Buyer",
+                                      "markedUpName": "<icon name=\"User\" type=\"\">Buyer</icon>",
+                                      "contextDescription": "<i>The buying player.</i>"
+                                    }
+                                  }
+                                },
+                                "Comparison": "GreaterThan",
+                                "Right": {
+                                  "type": "GameValueWrapper",
+                                  "value": 0.0
+                                }
+                              }
+                            }
+                          ],
+                          "Comparison": "Any"
+                        }
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                            "properties": {
+                              "CustomStatName": "Infected",
+                              "Settlement": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Settlements.Settlement",
+                                  "name": "The Federation of White Tiger",
+                                  "reference": true
+                                }
+                              },
+                              "TimeRangeInHours": {
+                                "type": "GameValueWrapper",
+                                "value": 0.0
+                              },
+                              "TimeRangeType": "CountBackFromPresentTime",
+                              "RestrictCountToCitizen": {
+                                "type": "GameValueContext",
+                                "_name": "Seller",
+                                "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                "contextDescription": "<i>The selling player.</i>"
+                              }
+                            }
+                          },
+                          "Comparison": "EqualTo",
+                          "Right": {
+                            "type": "GameValueContext",
+                            "_name": "Currency Amount",
+                            "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                            "contextDescription": "<i>Amount used in the transaction.</i>"
+                          }
+                        }
+                      }
+                    ],
+                    "Comparison": "All"
+                  }
+                },
+                "Then": [
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.WorldAgeInDays",
+                                      "properties": {}
+                                    },
+                                    "Comparison": "LessThanOrEqualTo",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 15.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 500.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Not",
+                                  "properties": {
+                                    "NotValue": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                      "properties": {
+                                        "Titles": {
+                                          "type": "GamePickerList",
+                                          "mustDeriveType": {
+                                            "type": "Type",
+                                            "value": "Eco.Gameplay.Civics.Titles.Title"
+                                          },
+                                          "requiredTag": null,
+                                          "internalDescription": "<foldout><linktext><u>3 Titles</u></linktext><title>3 Titles</title><link=\"view:3304:128717\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Culture</style></icon></link>\r\n<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>\r\n<link=\"view:3304:128728\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Infrastructure</style></icon></link></foldout>",
+                                          "entries": [
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Infrastructure",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Education",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Culture",
+                                              "reference": true
+                                            }
+                                          ]
+                                        },
+                                        "Citizen": {
+                                          "type": "GameValueContext",
+                                          "_name": "Citizen",
+                                          "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                          "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                        },
+                                        "Requirements": "HasAny"
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Seller",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                  "contextDescription": "<i>The selling player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.WorldAgeInDays",
+                                      "properties": {}
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 15.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 250.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Not",
+                                  "properties": {
+                                    "NotValue": {
+                                      "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                      "properties": {
+                                        "Titles": {
+                                          "type": "GamePickerList",
+                                          "mustDeriveType": {
+                                            "type": "Type",
+                                            "value": "Eco.Gameplay.Civics.Titles.Title"
+                                          },
+                                          "requiredTag": null,
+                                          "internalDescription": "<foldout><linktext><u>3 Titles</u></linktext><title>3 Titles</title><link=\"view:3304:128717\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Culture</style></icon></link>\r\n<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>\r\n<link=\"view:3304:128728\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Infrastructure</style></icon></link></foldout>",
+                                          "entries": [
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Infrastructure",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Education",
+                                              "reference": true
+                                            },
+                                            {
+                                              "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                              "name": "Minister of Culture",
+                                              "reference": true
+                                            }
+                                          ]
+                                        },
+                                        "Citizen": {
+                                          "type": "GameValueContext",
+                                          "_name": "Citizen",
+                                          "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                          "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                        },
+                                        "Requirements": "HasAny"
+                                      }
+                                    }
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Seller",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                  "contextDescription": "<i>The selling player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.Conditional_LegalAction",
+                    "reference": false,
+                    "properties": {
+                      "IfThenBlock": {
+                        "type": "Eco.Gameplay.Civics.IfThenBlock",
+                        "reference": false,
+                        "properties": {
+                          "If": {
+                            "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                            "properties": {
+                              "List": [
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                                  "properties": {
+                                    "Left": {
+                                      "type": "GameValueContext",
+                                      "_name": "Currency Amount",
+                                      "markedUpName": "<icon name=\"CurrencyTrade\" type=\"\">Currency Amount</icon>",
+                                      "contextDescription": "<i>Amount used in the transaction.</i>"
+                                    },
+                                    "Comparison": "GreaterThan",
+                                    "Right": {
+                                      "type": "GameValueWrapper",
+                                      "value": 1000.0
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Values.TitleRequirements",
+                                  "properties": {
+                                    "Titles": {
+                                      "type": "GamePickerList",
+                                      "mustDeriveType": {
+                                        "type": "Type",
+                                        "value": "Eco.Gameplay.Civics.Titles.Title"
+                                      },
+                                      "requiredTag": null,
+                                      "internalDescription": "<link=\"view:3304:128744\"><icon name=\"ElectedTitle\" type=\"\"><style=\"Government\">Minister of Education</style></icon></link>",
+                                      "entries": [
+                                        {
+                                          "type": "Eco.Gameplay.Civics.Titles.ElectedTitle",
+                                          "name": "Minister of Education",
+                                          "reference": true
+                                        }
+                                      ]
+                                    },
+                                    "Citizen": {
+                                      "type": "GameValueContext",
+                                      "_name": "Citizen",
+                                      "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                                      "contextDescription": "<i>The citizen who performed the interaction.</i>"
+                                    },
+                                    "Requirements": "HasAll"
+                                  }
+                                }
+                              ],
+                              "Comparison": "All"
+                            }
+                          },
+                          "Then": [
+                            {
+                              "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                              "reference": false,
+                              "properties": {
+                                "StatName": "Infected",
+                                "Person": {
+                                  "type": "GameValueContext",
+                                  "_name": "Seller",
+                                  "markedUpName": "<icon name=\"User\" type=\"\">Seller</icon>",
+                                  "contextDescription": "<i>The selling player.</i>"
+                                },
+                                "Count": {
+                                  "type": "GameValueWrapper",
+                                  "value": 1.0
+                                },
+                                "DisplayResultToCitizen": true,
+                                "InfoboxOnSuccess": {
+                                  "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                                  "properties": {}
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Eco.Gameplay.Civics.Laws.LawSection",
+        "reference": false,
+        "properties": {
+          "Title": "Cured",
+          "UserDescription": "When an individual is cured, reduce the infection count.\n\nStand-in:\nAdmins = Infected",
+          "Triggers": [
+            {
+              "type": "Eco.Gameplay.Civics.Laws.TriggerSettings",
+              "reference": false,
+              "properties": {
+                "Trigger": {
+                  "type": "Type",
+                  "value": "Eco.Gameplay.GameActions.DemographicChange"
+                },
+                "Configs": [
+                  {
+                    "type": "Eco.Gameplay.GameActions.SelectTriggerConfig",
+                    "typeToConfig": "Eco.Gameplay.GameActions.DemographicChange",
+                    "propNameBacker": "Demographic",
+                    "propDisplayName": "Demographic",
+                    "properties": {
+                      "List": {
+                        "type": "GamePickerList",
+                        "mustDeriveType": {
+                          "type": "Type",
+                          "value": "Eco.Gameplay.Civics.Demographics.Demographic"
+                        },
+                        "requiredTag": null,
+                        "internalDescription": "<link=\"view:1023:1751\"><icon name=\"Demographic\" type=\"\"><style=\"Government\">Admins</style></icon></link>",
+                        "entries": [
+                          {
+                            "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                            "name": "Admins",
+                            "reference": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "IfThenBlocks": [
+            {
+              "type": "Eco.Gameplay.Civics.IfThenBlock",
+              "reference": false,
+              "properties": {
+                "If": {
+                  "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                  "properties": {
+                    "List": [
+                      {
+                        "type": "GameValueContext",
+                        "_name": "LeavingDemographic",
+                        "markedUpName": "<icon name=\"DemographicChange\" type=\"\">Leaving Demographic</icon>",
+                        "contextDescription": "<i>Did The citizen become part of the demographic, or stop being part?</i>"
+                      }
+                    ],
+                    "Comparison": "All"
+                  }
+                },
+                "Then": [
+                  {
+                    "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                    "reference": false,
+                    "properties": {
+                      "StatName": "Infection",
+                      "Person": {
+                        "type": "GameValueContext",
+                        "_name": "Citizen",
+                        "markedUpName": "<icon name=\"User\" type=\"\">Citizen</icon>",
+                        "contextDescription": "<i>The citizen who changed demographics.</i>"
+                      },
+                      "Count": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Arithmetic",
+                        "properties": {
+                          "LeftNumber": {
+                            "type": "GameValueWrapper",
+                            "value": 0.0
+                          },
+                          "Operation": "Subtract",
+                          "RightNumber": {
+                            "type": "GameValueWrapper",
+                            "value": 1.0
+                          }
+                        }
+                      },
+                      "DisplayResultToCitizen": true,
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Eco.Gameplay.Civics.Laws.LawSection",
+        "reference": false,
+        "properties": {
+          "Title": "Lose the Scenario!",
+          "UserDescription": "When the infection scenario exceeds 80% of the active population, the scenario ends.\n\nPlaceholder - Admins = Infected",
+          "Triggers": [
+            {
+              "type": "Eco.Gameplay.Civics.Laws.TriggerSettings",
+              "reference": false,
+              "properties": {
+                "Trigger": {
+                  "type": "Type",
+                  "value": "Eco.Gameplay.GameActions.GlobalTimer"
+                },
+                "Configs": [
+                  {
+                    "type": "Eco.Gameplay.GameActions.TimerTriggerConfig",
+                    "typeToConfig": null,
+                    "propNameBacker": null,
+                    "propDisplayName": null,
+                    "properties": {
+                      "HoursBetweenExecutions": 24.0
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "IfThenBlocks": [
+            {
+              "type": "Eco.Gameplay.Civics.IfThenBlock",
+              "reference": false,
+              "properties": {
+                "If": {
+                  "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                  "properties": {
+                    "List": [
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Mods.LawExtensions.CitizenPopulation",
+                            "properties": {
+                              "Target": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                  "name": "Admins",
+                                  "reference": true
+                                }
+                              }
+                            }
+                          },
+                          "Comparison": "GreaterThanOrEqualTo",
+                          "Right": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Percent_GameValue",
+                            "properties": {
+                              "Number": {
+                                "type": "Eco.Mods.LawExtensions.CitizenPopulation",
+                                "properties": {
+                                  "Target": {
+                                    "type": "GameValueWrapper",
+                                    "value": {
+                                      "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                      "name": "Active",
+                                      "reference": true
+                                    }
+                                  }
+                                }
+                              },
+                              "Percent": {
+                                "type": "GameValueWrapper",
+                                "value": 80.0
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                            "properties": {
+                              "CustomStatName": "Scenario",
+                              "Settlement": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Settlements.Settlement",
+                                  "name": "The Federation of White Tiger",
+                                  "reference": true
+                                }
+                              },
+                              "TimeRangeInHours": {
+                                "type": "GameValueWrapper",
+                                "value": 0.0
+                              },
+                              "TimeRangeType": "CountBackFromPresentTime",
+                              "RestrictCountToCitizen": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Players.User",
+                                  "name": "White Tiger",
+                                  "reference": true
+                                }
+                              }
+                            }
+                          },
+                          "Comparison": "EqualTo",
+                          "Right": {
+                            "type": "GameValueWrapper",
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    ],
+                    "Comparison": "All"
+                  }
+                },
+                "Then": [
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.SendNotice",
+                    "reference": false,
+                    "properties": {
+                      "Message": "Failed: Infection Scenario",
+                      "NotificationType": "SideBarMessage",
+                      "PeopleToSendTo": {
+                        "type": "GameValueWrapper",
+                        "value": {
+                          "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                          "name": "Everyone",
+                          "reference": true
+                        }
+                      },
+                      "ValueToDisplay": null,
+                      "LocationToDisplay": null,
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                    "reference": false,
+                    "properties": {
+                      "StatName": "Scenario",
+                      "Person": {
+                        "type": "GameValueWrapper",
+                        "value": {
+                          "type": "Eco.Gameplay.Players.User",
+                          "name": "White Tiger",
+                          "reference": true
+                        }
+                      },
+                      "Count": {
+                        "type": "GameValueWrapper",
+                        "value": 1.0
+                      },
+                      "DisplayResultToCitizen": false,
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Eco.Gameplay.Civics.Laws.LawSection",
+        "reference": false,
+        "properties": {
+          "Title": "Win the Scenario!",
+          "UserDescription": "To win the scenario, you need to reduce the infection to less than 5% of the active population.\n\nPlaceholder:\nAdmin = Infected",
+          "Triggers": [
+            {
+              "type": "Eco.Gameplay.Civics.Laws.TriggerSettings",
+              "reference": false,
+              "properties": {
+                "Trigger": {
+                  "type": "Type",
+                  "value": "Eco.Gameplay.GameActions.GlobalTimer"
+                },
+                "Configs": [
+                  {
+                    "type": "Eco.Gameplay.GameActions.TimerTriggerConfig",
+                    "typeToConfig": null,
+                    "propNameBacker": null,
+                    "propDisplayName": null,
+                    "properties": {
+                      "HoursBetweenExecutions": 24.0
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "IfThenBlocks": [
+            {
+              "type": "Eco.Gameplay.Civics.IfThenBlock",
+              "reference": false,
+              "properties": {
+                "If": {
+                  "type": "Eco.Gameplay.Civics.GameValues.SetOfConditions",
+                  "properties": {
+                    "List": [
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Mods.LawExtensions.CitizenPopulation",
+                            "properties": {
+                              "Target": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                  "name": "Admins",
+                                  "reference": true
+                                }
+                              }
+                            }
+                          },
+                          "Comparison": "LessThanOrEqualTo",
+                          "Right": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Percent_GameValue",
+                            "properties": {
+                              "Number": {
+                                "type": "Eco.Mods.LawExtensions.CitizenPopulation",
+                                "properties": {
+                                  "Target": {
+                                    "type": "GameValueWrapper",
+                                    "value": {
+                                      "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                                      "name": "Active",
+                                      "reference": true
+                                    }
+                                  }
+                                }
+                              },
+                              "Percent": {
+                                "type": "GameValueWrapper",
+                                "value": 5.0
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Values.WorldAgeInDays",
+                            "properties": {}
+                          },
+                          "Comparison": "GreaterThan",
+                          "Right": {
+                            "type": "GameValueWrapper",
+                            "value": 10.0
+                          }
+                        }
+                      },
+                      {
+                        "type": "Eco.Gameplay.Civics.GameValues.Compare",
+                        "properties": {
+                          "Left": {
+                            "type": "Eco.Gameplay.Civics.GameValues.Values.Stats.CustomStatQuery",
+                            "properties": {
+                              "CustomStatName": "Scenario",
+                              "Settlement": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Settlements.Settlement",
+                                  "name": "The Federation of White Tiger",
+                                  "reference": true
+                                }
+                              },
+                              "TimeRangeInHours": {
+                                "type": "GameValueWrapper",
+                                "value": 24.0
+                              },
+                              "TimeRangeType": "CountBackFromPresentTime",
+                              "RestrictCountToCitizen": {
+                                "type": "GameValueWrapper",
+                                "value": {
+                                  "type": "Eco.Gameplay.Players.User",
+                                  "name": "White Tiger",
+                                  "reference": true
+                                }
+                              }
+                            }
+                          },
+                          "Comparison": "EqualTo",
+                          "Right": {
+                            "type": "GameValueWrapper",
+                            "value": 0.0
+                          }
+                        }
+                      }
+                    ],
+                    "Comparison": "All"
+                  }
+                },
+                "Then": [
+                  {
+                    "type": "Eco.Gameplay.Civics.LegalActions.SendNotice",
+                    "reference": false,
+                    "properties": {
+                      "Message": "Infection Scenario Cleared",
+                      "NotificationType": "SideBarMessage",
+                      "PeopleToSendTo": {
+                        "type": "GameValueWrapper",
+                        "value": {
+                          "type": "Eco.Gameplay.Civics.Demographics.Demographic",
+                          "name": "Everyone",
+                          "reference": true
+                        }
+                      },
+                      "ValueToDisplay": null,
+                      "LocationToDisplay": null,
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  },
+                  {
+                    "type": "Eco.Gameplay.Civics.Laws.LegalActions.RecordCustomStat",
+                    "reference": false,
+                    "properties": {
+                      "StatName": "Scenario",
+                      "Person": {
+                        "type": "GameValueWrapper",
+                        "value": {
+                          "type": "Eco.Gameplay.Players.User",
+                          "name": "White Tiger",
+                          "reference": true
+                        }
+                      },
+                      "Count": {
+                        "type": "GameValueWrapper",
+                        "value": 1.0
+                      },
+                      "DisplayResultToCitizen": true,
+                      "InfoboxOnSuccess": {
+                        "type": "Eco.Gameplay.Civics.GameValues.Yes",
+                        "properties": {}
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "State": "Draft"
+  }
+}
